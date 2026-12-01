@@ -1,4 +1,4 @@
-import type { Behaelter, BehaelterTyp, Boden, PrismaClient } from "@prisma/client";
+import type { Behaelter, BehaelterTyp, Boden, Prisma, PrismaClient } from "@prisma/client";
 import { prisma as defaultPrisma } from "../db";
 import { FachFehler } from "../fehler";
 import { RESERVIERUNG_MS } from "../domain/konstanten";
@@ -150,7 +150,7 @@ export async function reservierungenAblaufen(db: PrismaClient = defaultPrisma, j
 }
 
 /** Merkt Artikel für den nächsten Push von "orte" vor. */
-export async function ortGeaendert(db: PrismaClient, artikelIds: number[], jetzt = new Date()) {
+export async function ortGeaendert(db: PrismaClient | Prisma.TransactionClient, artikelIds: number[], jetzt = new Date()) {
   for (const artikelId of new Set(artikelIds)) {
     await db.ortGeaendert.upsert({ where: { artikelId }, create: { artikelId, seit: jetzt }, update: { seit: jetzt } });
   }
