@@ -9,3 +9,5 @@ coverage/
 tests/.tmp/
 *.tsbuildinfo
 next-env.d.ts
+*.db-wal
+*.db-shm

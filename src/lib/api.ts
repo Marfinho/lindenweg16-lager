@@ -20,7 +20,7 @@ export function fehlerAntwort(e: unknown) {
 
 /** Route-Handler mit Fehlerbehandlung. */
 export function api<C = unknown>(fn: (req: Request, ctx: C) => Promise<unknown>) {
-  return async (req: Request, ctx: C = {} as C) => {
+  return async (req: Request, ctx: C) => {
     try {
       const r = await fn(req, ctx);
       if (r instanceof Response) return r;

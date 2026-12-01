@@ -196,3 +196,12 @@ describe("Drossel (max. 1 Request pro 10 s)", () => {
     expect(Date.now() - t0).toBeGreaterThanOrEqual(140);
   });
 });
+
+describe("Drossel-Abstand aus der Umgebung", () => {
+  it("echtes ERP immer 10 s, nur localhost darf kürzer", async () => {
+    const { drosselAbstand } = await import("@/lib/erp/sync");
+    expect(drosselAbstand("https://lindenweg16.de/wp-json/lw16/v1/lager", "500")).toBe(10_000);
+    expect(drosselAbstand("http://localhost:4010/wp-json/lw16/v1/lager", "500")).toBe(500);
+    expect(drosselAbstand("http://localhost:4010/x")).toBe(10_000);
+  });
+});

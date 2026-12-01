@@ -5,6 +5,7 @@ import { orteVonArtikel } from "../services/lager";
 import { picklisteAbbrechen, picklisteLaden, picklisteUebernehmen } from "../services/picken";
 import { signale } from "../signale";
 import { ErpClient, ErpFehler } from "./client";
+import { Drossel } from "./drossel";
 import { API_HAUPTVERSION, type SyncAnfrage, type SyncOrt, type SyncPickliste } from "./types";
 
 /** Backoff nach Fehlern: 1, 2, 5, 15 min, danach bleibt es bei 15 min. */
@@ -404,11 +405,27 @@ export class SyncWorker {
 }
 
 export function erpClientAusEnv(): ErpClient {
+  const basisUrl = process.env.ERP_URL ?? "";
   return new ErpClient({
-    basisUrl: process.env.ERP_URL ?? "",
+    basisUrl,
     benutzer: process.env.ERP_USER ?? "",
     passwort: process.env.ERP_APP_PASSWORD ?? "",
+    drossel: new Drossel(drosselAbstand(basisUrl, process.env.ERP_MIN_ABSTAND_MS)),
   });
+}
+
+/**
+ * Abstand zwischen ERP-Requests: immer 10 s. Nur gegen einen ERP-Mock auf localhost
+ * (Simulator) darf ERP_MIN_ABSTAND_MS ihn verkürzen, nie gegen das echte ERP.
+ */
+export function drosselAbstand(basisUrl: string, wunsch?: string): number {
+  const STANDARD = 10_000;
+  if (!wunsch) return STANDARD;
+  try {
+    const host = new URL(basisUrl).hostname;
+    if (host === "localhost" || host === "127.0.0.1") return Math.max(0, Number(wunsch) || 0);
+  } catch {}
+  return STANDARD;
 }
 
 export const syncWorker = () => einmal("syncWorker", () => new SyncWorker(new SyncDienst(erpClientAusEnv())));

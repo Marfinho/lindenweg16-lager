@@ -16,30 +16,30 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.karte {
+@utility karte {
   @apply rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900;
 }
 
-.knopf {
+@utility knopf {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2 font-medium text-white active:scale-[0.98] disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900;
 }
 
-.knopf-leise {
+@utility knopf-leise {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-300 px-4 py-2 font-medium active:scale-[0.98] disabled:opacity-40 dark:border-stone-700;
 }
 
-.knopf-gruen {
+@utility knopf-gruen {
   @apply knopf bg-lw-gruen text-white dark:bg-lw-gruen dark:text-white;
 }
 
-.knopf-rot {
+@utility knopf-rot {
   @apply knopf bg-lw-rot text-white dark:bg-lw-rot dark:text-white;
 }
 
-.eingabe {
+@utility eingabe {
   @apply min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base dark:border-stone-700 dark:bg-stone-900;
 }
 
-.etikett {
+@utility etikett {
   @apply text-xs font-medium uppercase tracking-wide text-stone-500;
 }

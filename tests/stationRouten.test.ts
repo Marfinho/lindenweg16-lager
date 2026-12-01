@@ -37,7 +37,7 @@ describe("Stations-Routen", () => {
   it("live verteilt den Zustand an den Bus", async () => {
     const empfangen: unknown[] = [];
     liveBus().on("ereignis", (e) => empfangen.push(e));
-    const r = await livePost(post({ zustand: "WIEGEN", gewichtG: 512.3, stabil: true, behaelterId: ID }));
+    const r = await livePost(post({ zustand: "WIEGEN", gewichtG: 512.3, stabil: true, behaelterId: ID }), {});
     expect(r.status).toBe(200);
     expect(empfangen[0]).toMatchObject({ typ: "station", daten: { zustand: "WIEGEN", gewichtG: 512.3, behaelterId: ID } });
     expect(empfangen[1]).toMatchObject({ typ: "behaelter", daten: { behaelterId: ID } });
