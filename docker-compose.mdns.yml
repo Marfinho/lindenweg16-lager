@@ -1,0 +1,13 @@
+# Optional: Hub beantwortet mDNS-Anfragen für lager.local selbst.
+# Dafür braucht der Container das Host-Netzwerk (Multicast).
+#   docker compose -f docker-compose.yml -f docker-compose.mdns.yml up -d --build
+services:
+  hub:
+    network_mode: host
+    ports: !reset []
+    environment:
+      MQTT_URL: mqtt://127.0.0.1:1883
+      MDNS_HOSTNAME: ${MDNS_HOSTNAME:-lager.local}
+      # IP, mit der geantwortet wird (sonst erste IPv4 des Hosts)
+      MDNS_IP: ${MDNS_IP:-}
+      PORT: ${HUB_PORT:-3000}

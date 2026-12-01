@@ -40,5 +40,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   runtime: "nodejs",
-  matcher: ["/((?!login|api/login|_next/|favicon|icon|manifest).*)"],
+  matcher: ["/((?!login|api/login|api/health|_next/|favicon|icon|manifest).*)"],
 };

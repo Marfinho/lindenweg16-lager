@@ -1,0 +1,36 @@
+# Lager-Hub auf Unraid: docker compose up -d --build
+# Werte kommen aus .env (Vorlage: .env.example).
+services:
+  hub:
+    build: .
+    image: lager-hub:latest
+    container_name: lager-hub
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: file:/data/lager.db
+      MQTT_URL: mqtt://mosquitto:1883
+    ports:
+      - "${HUB_PORT:-3000}:3000"
+    volumes:
+      - ${APPDATA:-/mnt/user/appdata/lager-hub}:/data
+    depends_on:
+      - mosquitto
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    container_name: lager-mosquitto
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/start.sh"]
+    # Nur die MQTT-Zugangsdaten, nicht die ganze .env
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+    ports:
+      # Nur im LAN: im Router KEINE Portweiterleitung für 1883 einrichten.
+      # Optional an die LAN-IP des Unraid-Servers binden: MQTT_BIND=192.168.1.10
+      - "${MQTT_BIND:-0.0.0.0}:1883:1883"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./docker/mosquitto/start.sh:/start.sh:ro
+      - ${APPDATA:-/mnt/user/appdata/lager-hub}/mosquitto:/mosquitto/data

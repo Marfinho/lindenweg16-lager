@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
 
 async function main() {
+  /** @type {{id:string,sektion:string,ebene:number,ledKette:string,ledStart:number,richtung:number}[]} */
   const boeden = [];
   for (let e = 1; e <= 7; e++) {
     boeden.push({ id: `A${e}`, sektion: "A", ebene: e, ledKette: "A", ledStart: (e - 1) * 48, richtung: 1 });
