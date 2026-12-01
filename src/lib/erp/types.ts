@@ -123,5 +123,6 @@ export interface EtikettenAntwort {
 export interface ErpFehlerBody {
   code: string;
   message: string;
-  data?: { status?: number; felder?: string[]; status_liste?: string } & Record<string, unknown>;
+  // status ist meist der HTTP-Status, bei 409 einer stornierten Liste aber "storniert"
+  data?: { status?: number | string; felder?: string[] } & Record<string, unknown>;
 }
