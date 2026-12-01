@@ -1,0 +1,213 @@
+// Lager-Hub – Datenmodell
+// Maße in mm, Gewichte in g, Mengen in Stück.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Ein Regalboden, z. B. "A3" = Sektion A, Ebene 3 (Ebene 1 = unten).
+model Boden {
+  id        String  @id
+  sektion   String
+  ebene     Int
+  laengeMm  Int
+  hoeheMm   Int
+  tiefeMm   Int
+  zone      String?
+  ledKette  String // "A" | "B"
+  ledStart  Int // LED-Index an der Position offsetMm
+  ledAnzahl Int
+  offsetMm  Int     @default(0)
+  richtung  Int     @default(1) // +1 | -1
+
+  behaelter Behaelter[]
+}
+
+model BehaelterTyp {
+  id       Int     @id @default(autoincrement())
+  name     String  @unique
+  breiteMm Int
+  hoeheMm  Int
+  tiefeMm  Int
+  drehbar  Boolean @default(false)
+
+  behaelter Behaelter[]
+}
+
+/// Ein Karton/Behälter. id = QR-Inhalt, z. B. "L16-B-000123".
+model Behaelter {
+  id       String  @id
+  typId    Int?
+  // eigene Maße überschreiben den Typ
+  breiteMm Int?
+  hoeheMm  Int?
+  tiefeMm  Int?
+  drehbar  Boolean?
+  gedreht  Boolean @default(false) // eingelagert gedreht: effektive Breite = Tiefe
+  taraG    Float?
+
+  bodenId String?
+  startMm Int?
+  status  String  @default("neu") // neu | reserviert | eingelagert | entnommen
+
+  // Reservierung getrennt vom echten Platz, damit eine verfallene Reservierung nichts überschreibt
+  reserviertBis     DateTime?
+  reserviertBodenId String?
+  reserviertStartMm Int?
+  reserviertGedreht Boolean?
+
+  angelegt  DateTime @default(now())
+  geaendert DateTime @updatedAt
+
+  typ        BehaelterTyp? @relation(fields: [typId], references: [id])
+  boden      Boden?        @relation(fields: [bodenId], references: [id])
+  inhalt     Inhalt[]
+  zaehlungen Zaehlung[]
+
+  @@index([bodenId])
+  @@index([status])
+}
+
+model Inhalt {
+  id             Int    @id @default(autoincrement())
+  behaelterId    String
+  artikelId      Int
+  menge          Int    @default(0)
+  stueckgewichtG Float?
+  referenzN      Int?
+
+  behaelter Behaelter @relation(fields: [behaelterId], references: [id], onDelete: Cascade)
+  artikel   Artikel   @relation(fields: [artikelId], references: [id])
+
+  @@unique([behaelterId, artikelId])
+  @@index([artikelId])
+}
+
+/// Jede Zählung (Waage oder manuell) für die Inventur-Übersicht.
+model Zaehlung {
+  id           Int      @id @default(autoincrement())
+  behaelterId  String
+  artikelId    Int
+  zeit         DateTime @default(now())
+  mengeVorher  Int
+  mengeNachher Int
+  quelle       String // station | ui
+
+  behaelter Behaelter @relation(fields: [behaelterId], references: [id], onDelete: Cascade)
+
+  @@index([behaelterId, zeit])
+}
+
+/// Cache des ERP-Artikelstamms. zone ist lokal und wird vom Sync nicht überschrieben.
+model Artikel {
+  id             Int      @id
+  sku            String   @unique
+  name           String
+  typ            String
+  lagergefuehrt  Boolean  @default(true)
+  aktiv          Boolean  @default(true)
+  zone           String?
+  setKomponenten String? // JSON
+  aktualisiert   DateTime
+
+  inhalt Inhalt[]
+}
+
+model Buchung {
+  uuid        String    @id
+  zeit        DateTime
+  artikelId   Int
+  mengeDelta  Int
+  art         String // zugang | entnahme | kommission | inventur | korrektur
+  behaelterId String?
+  picklisteId Int?
+  orderId     Int?
+  quelle      String // station | ui | pick
+  gesendetAm  DateTime?
+  fehlerCode  String? // vom ERP abgelehnt: erst nach Korrektur erneut senden
+  fehlerText  String?
+
+  @@index([gesendetAm, fehlerCode])
+}
+
+model Pickliste {
+  id                Int       @id
+  typ               String // auftrag | sammel
+  status            String // offen | in_arbeit | fertig | fehlmenge | storniert
+  version           Int
+  etag              String?
+  bestellungen      String // JSON [{order_id, nummer, kunde}]
+  erstellt          DateTime
+  geaendert         DateTime
+  geholtAm          DateTime
+  gestartetAm       DateTime?
+  abgeschlossenAm   DateTime?
+  ergebnisGesendet  DateTime?
+  statusAusstehend  String? // in_arbeit/offen, falls das ERP beim Start nicht erreichbar war
+  aktiverSchrittId  Int?
+
+  positionen PickPosition[]
+}
+
+model PickPosition {
+  id          Int    @id
+  picklisteId Int
+  artikelId   Int
+  sku         String
+  bezeichnung String
+  mengeSoll   Int
+  herkunft    String // JSON [{order_id, menge, aus}]
+
+  pickliste Pickliste   @relation(fields: [picklisteId], references: [id], onDelete: Cascade)
+  schritte  PickSchritt[]
+}
+
+model PickSchritt {
+  id          Int     @id @default(autoincrement())
+  positionId  Int
+  behaelterId String?
+  reihenfolge Int
+  mengeSoll   Int
+  mengeIst    Int?
+  status      String // offen | aktiv | erledigt | fehlmenge
+  quelle      String? // station | ui
+
+  position PickPosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+
+  @@index([behaelterId, status])
+}
+
+/// Artikel, deren Lagerorte sich geändert haben und beim nächsten Push als "orte" mitgehen.
+model OrtGeaendert {
+  artikelId Int      @id
+  seit      DateTime
+}
+
+model SyncStatus {
+  id               Int       @id @default(1)
+  etagArtikel      String?
+  seitArtikel      String? // "stand" des letzten Artikel-Abrufs
+  etagPicklisten   String?
+  letzterPull      DateTime?
+  letzterPush      DateTime?
+  letzterErfolg    DateTime?
+  letzterFehler    String?
+  letzterFehlerAm  DateTime?
+  fehlerZahl       Int       @default(0)
+  naechsterVersuch DateTime?
+  apiVersion       String?
+  apiGesperrt      Boolean   @default(false)
+  pickFallbackAn   Boolean   @default(true)
+}
+
+/// Fortlaufender Zähler für Behälter-IDs.
+model Zaehler {
+  name  String @id
+  wert  Int
+}

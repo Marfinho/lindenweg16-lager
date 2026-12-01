@@ -1,0 +1,44 @@
+{
+  "name": "lager-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lager-Hub für lindenweg16.de: Lagerplätze, Behälter, LEDs, Wiegestation, Picken, ERP-Sync",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "prisma generate && next build",
+    "start": "next start -p 3000",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "sim": "tsx sim/index.ts",
+    "broker": "tsx sim/broker.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "mqtt": "5.17.0",
+    "multicast-dns": "7.2.5",
+    "next": "15.5.29",
+    "prisma": "6.19.3",
+    "qrcode": "1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.17",
+    "@types/multicast-dns": "7.2.4",
+    "@types/node": "22.19.1",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "aedes": "0.51.3",
+    "tailwindcss": "4.1.17",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite-tsconfig-paths": "5.1.4",
+    "vitest": "3.2.4"
+  }
+}
