@@ -20,7 +20,7 @@ export function mdnsStarten() {
         const m = mdns({ reuseAddr: true });
         m.on("query", (q) => {
           for (const f of q.questions) {
-            if (f.name.toLowerCase() === name.toLowerCase() && (f.type === "A" || f.type === "ANY")) {
+            if (f.name.toLowerCase() === name.toLowerCase() && (f.type === "A" || (f.type as string) === "ANY")) {
               m.respond({ answers: [{ name, type: "A", ttl: 120, data: ip }] });
             }
           }
