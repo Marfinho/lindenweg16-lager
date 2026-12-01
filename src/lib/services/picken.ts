@@ -342,7 +342,7 @@ async function packliste(
       sollJe.set(h.order_id, e);
     }
     for (const [orderId, e] of sollJe) {
-      const ist = -buch.filter((b) => b.orderId === orderId && b.artikelId === p.artikelId).reduce((s, b) => s + b.mengeDelta, 0);
+      const ist = 0 - buch.filter((b) => b.orderId === orderId && b.artikelId === p.artikelId).reduce((s, b) => s + b.mengeDelta, 0) || 0;
       if (!out.has(orderId)) out.set(orderId, { orderId, nummer: String(orderId), kunde: "", zeilen: [] });
       out.get(orderId)!.zeilen.push({ sku: p.sku, bezeichnung: p.bezeichnung, aus: [...new Set(e.aus)].join(", "), soll: e.soll, ist });
     }
