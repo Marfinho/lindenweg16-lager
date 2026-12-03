@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { einmal } from "../einmal";
 import type { GeraeteStatus } from "../mqtt/client";
+import type { Segment } from "../mqtt/ledState";
 
 /** Live-Zustand der Wiegestation, nur im Speicher. */
 export interface StationLive {
@@ -16,7 +17,14 @@ export type LiveEreignis =
   | { typ: "geraete"; daten: GeraeteStatus }
   | { typ: "pick"; daten: { picklisteId: number } }
   | { typ: "hinweis"; daten: { text: string; art: "info" | "ok" | "warnung" | "fehler" } }
-  | { typ: "behaelter"; daten: { behaelterId: string } };
+  | { typ: "behaelter"; daten: { behaelterId: string } }
+  | { typ: "leds"; daten: LedLive };
+
+/** Was der Hub dem Regal gerade anzeigen lässt (für die Regal-Ansicht). */
+export interface LedLive {
+  segmente: (Segment & { schluessel: string })[];
+  jetzt: number;
+}
 
 export class LiveBus extends EventEmitter {
   letzte: StationLive | null = null;
@@ -45,6 +53,10 @@ export class LiveBus extends EventEmitter {
 
   behaelter(behaelterId: string) {
     this.emit("ereignis", { typ: "behaelter", daten: { behaelterId } } satisfies LiveEreignis);
+  }
+
+  leds(d: LedLive) {
+    this.emit("ereignis", { typ: "leds", daten: d } satisfies LiveEreignis);
   }
 
   hinweis(text: string, art: "info" | "ok" | "warnung" | "fehler" = "info") {

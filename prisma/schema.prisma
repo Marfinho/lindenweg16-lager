@@ -25,8 +25,22 @@ model Boden {
   ledAnzahl Int
   offsetMm  Int     @default(0)
   richtung  Int     @default(1) // +1 | -1
+  /// Oberkante des Bodens über dem Fußboden. Null = noch nicht vermessen (Ansicht stapelt dann).
+  hoeheUeberBodenMm Int?
 
   behaelter Behaelter[]
+}
+
+/// Regalsektion (ein IVAR-Feld zwischen zwei Seitenteilen), z. B. "A".
+/// Die Maße der Böden (Länge, Tiefe, lichte Höhe) werden daraus berechnet.
+model Sektion {
+  id             String @id
+  reihenfolge    Int    @default(0) // von links nach rechts
+  breiteMm       Int // nutzbare Breite zwischen den Seitenteilen
+  tiefeMm        Int
+  hoeheMm        Int // Höhe der Seitenteile
+  bodenStaerkeMm Int    @default(20)
+  obenFreiMm     Int    @default(400) // nutzbare Höhe über dem obersten Boden
 }
 
 model BehaelterTyp {

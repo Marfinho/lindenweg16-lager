@@ -86,15 +86,22 @@ cd /mnt/user/appdata/lager-hub-src && git pull && docker compose up -d --build
 
 | Seite | Zweck |
 |---|---|
-| `/` | Regalbild maßstäblich, Suche nach SKU, Name oder Behälter |
+| `/` | Regal-Ansicht: maßstäbliche Vorderansicht mit allen Behältern und der LED-Leiste jedes Bodens, live (blinkt, pulst, gedimmt wie am Regal). Darunter „Leuchtet gerade“ mit Zweck, Boden, mm-Bereich, Kette, LED-Indizes und Restzeit. Suche nach SKU, Name oder Behälter, Antippen eines Behälters zeigt den Inhalt |
 | `/zeigen?sku=…` / `?behaelter=…` | LED blau für 60 s, Lagerort groß als Text (verlinkt das ERP) |
 | `/einlagern` | Behälter scannen/eintippen, anlegen, Artikel zuordnen, Menge, Platz suchen (LED grün), bestätigen |
 | `/inventur` | Zählung je Behälter, Abweichungen, Behälter, die über 90 Tage nicht gezählt wurden |
-| `/boeden` | Böden, LED-Kalibrierung (Index testen, Offset aus Messung), Behältertypen |
+| `/boeden` | **Regalaufbau**: Sektionen (IVAR-Felder) mit Breite, Tiefe, Höhe der Seitenteile, Bodenstärke und den Höhen der Böden, mit Vorschau. Daraus berechnet der Hub Länge, Tiefe und lichte Höhe jedes Bodens. Darunter LED-Kalibrierung je Boden (Index testen, Offset aus Messung) und Behältertypen |
 | `/etiketten` (`?sku=` vom ERP) | neue Behälter-IDs, Vorschau 90 × 29 mm, Druck über die Druckwarteschlange des ERP |
 | `/picken`, `/picken/{id}` | Picklisten; die Ansicht holt die Liste beim Öffnen aus dem ERP |
 | `/station` | Tablet neben der Waage: live per SSE, große Schrift, OK/Abbruch/Tara |
 | `/sync` | Abgleich, Warteschlange, abgelehnte Buchungen, „Jetzt synchronisieren“ |
+
+### Regalaufbau
+
+- Höhe eines Bodens = **Oberkante über dem Fußboden** in mm. Lichte Höhe = Abstand zur Unterkante des nächsten Bodens; über dem obersten Boden gilt „Frei über oberstem“.
+- Die Böden werden je Sektion von unten nach oben nummeriert (A1 = unten). Kommt ein Boden dazu, rücken die Nummern darüber nach. Behälter, Reservierungen und LED-Einstellungen bleiben dabei beim physischen Boden, und das ERP erfährt die neuen Platznamen beim nächsten Sync. Etiketten, auf denen der Platz steht, dann neu drucken.
+- Abgelehnt wird, wenn ein belegter Boden wegfällt oder ein Behälter nicht mehr passt (Breite, Höhe, Tiefe).
+- Neue Böden bekommen einen LED-Vorschlag am Ende ihrer Kette. Danach unter „Böden und LED-Kalibrierung“ kalibrieren.
 
 ## Fachliche Regeln
 

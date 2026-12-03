@@ -5,40 +5,36 @@ import { behaelterJson, behaelterLaden, orteVonArtikel, platzText } from "./lage
 import { LED, ledBehaelter } from "./leds";
 import { belegteBreite, masseVon } from "./platzvergabe";
 import { ZEIGEN_S } from "../domain/konstanten";
+import { regalAufbau } from "./regal";
 
-/** Regalbild: alle Böden mit ihren Behältern (maßstäblich in mm). */
+/** Regalbild: alle Sektionen mit Geometrie und den Behältern je Boden (maßstäblich in mm). */
 export async function regalBild(db: PrismaClient = defaultPrisma) {
-  const boeden = await db.boden.findMany({ orderBy: [{ sektion: "asc" }, { ebene: "desc" }] });
+  const sektionen = await regalAufbau(db);
   const beh = await db.behaelter.findMany({
     where: { OR: [{ status: "eingelagert" }, { reserviertBodenId: { not: null } }] },
     include: { typ: true, inhalt: { include: { artikel: true } } },
   });
-  const sektionen = [...new Set(boeden.map((b) => b.sektion))];
   return sektionen.map((s) => ({
-    sektion: s,
-    boeden: boeden
-      .filter((b) => b.sektion === s)
-      .map((b) => ({
-        id: b.id,
-        ebene: b.ebene,
-        laengeMm: b.laengeMm,
-        hoeheMm: b.hoeheMm,
-        zone: b.zone,
-        behaelter: beh
-          .flatMap((x) => {
-            const out = [];
-            if (x.status === "eingelagert" && x.bodenId === b.id && x.startMm != null) {
-              out.push({ id: x.id, startMm: x.startMm, breiteMm: belegteBreite(x), hoeheMm: masseVon(x)?.hoeheMm ?? 0, reserviert: false });
-            }
-            if (x.reserviertBodenId === b.id && x.reserviertStartMm != null) {
-              out.push({ id: x.id, startMm: x.reserviertStartMm, breiteMm: belegteBreite(x, x.reserviertGedreht ?? false), hoeheMm: masseVon(x)?.hoeheMm ?? 0, reserviert: true });
-            }
-            return out.map((o) => ({ ...o, inhalt: x.inhalt.map((i) => ({ sku: i.artikel.sku, name: i.artikel.name, menge: i.menge })) }));
-          })
-          .sort((a, c) => a.startMm - c.startMm),
-      })),
+    ...s,
+    boeden: s.boeden.map((b) => ({
+      ...b,
+      behaelter: beh
+        .flatMap((x) => {
+          const out = [];
+          if (x.status === "eingelagert" && x.bodenId === b.id && x.startMm != null) {
+            out.push({ id: x.id, startMm: x.startMm, breiteMm: belegteBreite(x), hoeheMm: masseVon(x)?.hoeheMm ?? 0, reserviert: false });
+          }
+          if (x.reserviertBodenId === b.id && x.reserviertStartMm != null) {
+            out.push({ id: x.id, startMm: x.reserviertStartMm, breiteMm: belegteBreite(x, x.reserviertGedreht ?? false), hoeheMm: masseVon(x)?.hoeheMm ?? 0, reserviert: true });
+          }
+          return out.map((o) => ({ ...o, inhalt: x.inhalt.map((i) => ({ sku: i.artikel.sku, name: i.artikel.name, menge: i.menge })) }));
+        })
+        .sort((a, c) => a.startMm - c.startMm),
+    })),
   }));
 }
+
+export type RegalBildDaten = Awaited<ReturnType<typeof regalBild>>;
 
 /** Suche nach SKU, Name oder Behälter-ID. */
 export async function suche(q: string, db: PrismaClient = defaultPrisma) {

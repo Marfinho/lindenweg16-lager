@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { LedSegmentAnzeige } from "@/lib/domain/regal";
 
 export interface StationLive {
   zustand: string;
@@ -17,7 +18,12 @@ export interface Geraete {
 }
 
 /** Abonniert /api/station/stream (SSE). Der Browser verbindet bei Abbruch selbst neu. */
-export function useLive(handler?: { pick?: (id: number) => void; behaelter?: (id: string) => void; hinweis?: (h: { text: string; art: string }) => void }) {
+export function useLive(handler?: {
+  pick?: (id: number) => void;
+  behaelter?: (id: string) => void;
+  hinweis?: (h: { text: string; art: string }) => void;
+  leds?: (d: { segmente: LedSegmentAnzeige[]; jetzt: number }) => void;
+}) {
   const [live, setLive] = useState<StationLive | null>(null);
   const [geraete, setGeraete] = useState<Geraete | null>(null);
   const [verbunden, setVerbunden] = useState(false);
@@ -32,6 +38,7 @@ export function useLive(handler?: { pick?: (id: number) => void; behaelter?: (id
     es.addEventListener("geraete", (e) => setGeraete(JSON.parse((e as MessageEvent).data)));
     es.addEventListener("pick", (e) => h.current?.pick?.(JSON.parse((e as MessageEvent).data).picklisteId));
     es.addEventListener("behaelter", (e) => h.current?.behaelter?.(JSON.parse((e as MessageEvent).data).behaelterId));
+    es.addEventListener("leds", (e) => h.current?.leds?.(JSON.parse((e as MessageEvent).data)));
     es.addEventListener("hinweis", (e) => h.current?.hinweis?.(JSON.parse((e as MessageEvent).data)));
     return () => es.close();
   }, []);

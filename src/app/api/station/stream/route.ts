@@ -20,6 +20,7 @@ export async function GET(req: Request) {
       controller.enqueue(enc.encode(`retry: 2000\n\n`));
       if (bus.letzte) senden({ typ: "station", daten: bus.letzte });
       senden({ typ: "geraete", daten: bus.letzteGeraete ?? { ...ledBus().status } });
+      senden({ typ: "leds", daten: ledBus().leds() });
       bus.on("ereignis", senden);
       const ping = setInterval(() => {
         try {

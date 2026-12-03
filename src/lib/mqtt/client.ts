@@ -73,6 +73,23 @@ export class LedBus {
       this.mitschnitt?.push(n);
       if (this.client?.connected) this.client.publish(n.topic, JSON.stringify(n.payload), { qos: 1 });
     }
+    if (nachrichten.length) this.ledsMelden();
+  }
+
+  /** Aktueller LED-Zustand für die Regal-Ansicht. */
+  leds() {
+    return { segmente: this.zustand.liste(), jetzt: Date.now() };
+  }
+
+  private meldeTimer: NodeJS.Timeout | null = null;
+  /** LED-Änderungen gebündelt (50 ms) an die Ansicht melden. */
+  private ledsMelden() {
+    if (this.meldeTimer) return;
+    this.meldeTimer = setTimeout(() => {
+      this.meldeTimer = null;
+      liveBus().leds(this.leds());
+    }, 50);
+    this.meldeTimer.unref?.();
   }
 
   test(kette: string, index: number) {

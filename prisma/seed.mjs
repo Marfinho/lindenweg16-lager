@@ -20,8 +20,13 @@ async function main() {
     await db.boden.upsert({
       where: { id: b.id },
       update: {},
-      create: { ...b, laengeMm: 790, hoeheMm: 330, tiefeMm: 300, ledAnzahl: 48, offsetMm: 0 },
+      create: { ...b, laengeMm: 790, hoeheMm: 330, tiefeMm: 300, ledAnzahl: 48, offsetMm: 0, hoeheUeberBodenMm: 100 + (b.ebene - 1) * 350 },
     });
+  }
+  // IVAR-Seitenteile 226 cm, Böden alle 35 cm (Oberkante), unterster 10 cm über dem Fußboden
+  for (const [i, id] of ["A", "B"].entries()) {
+    const d = { reihenfolge: i, breiteMm: 790, tiefeMm: 300, hoeheMm: 2260, bodenStaerkeMm: 20, obenFreiMm: 330 };
+    await db.sektion.upsert({ where: { id }, update: {}, create: { id, ...d } });
   }
   const typen = [
     { name: "Karton S", breiteMm: 150, hoeheMm: 100, tiefeMm: 250, drehbar: true },

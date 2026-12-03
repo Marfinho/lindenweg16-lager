@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { holen } from "@/components/holen";
-import { RegalBild, type RegalSektion } from "@/components/RegalBild";
+import { RegalLive, type RegalDaten } from "@/components/RegalLive";
 
 interface Treffer {
   artikel: { id: number; sku: string; name: string; menge: number; lagergefuehrt: boolean; orte: { behaelterId: string; platz: string; menge: number }[] }[];
   behaelter: { id: string; status: string; platz: string | null }[];
 }
 
-export function Uebersicht({ sektionen }: { sektionen: RegalSektion[] }) {
+export function Uebersicht({ start }: { start: RegalDaten }) {
   const [q, setQ] = useState("");
   const [t, setT] = useState<Treffer | null>(null);
 
@@ -68,7 +68,13 @@ export function Uebersicht({ sektionen }: { sektionen: RegalSektion[] }) {
           ))}
         </div>
       )}
-      <RegalBild sektionen={sektionen} hervor={hervor} />
+      {start.sektionen.length === 0 ? (
+        <p className="karte text-sm text-stone-500">
+          Noch kein Regal angelegt. <Link className="underline" href="/boeden">Regal einrichten</Link>
+        </p>
+      ) : (
+        <RegalLive start={start} hervor={hervor} />
+      )}
     </>
   );
 }

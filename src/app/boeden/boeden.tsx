@@ -5,6 +5,7 @@ import { holen } from "@/components/holen";
 import { Meldung } from "@/components/Meldung";
 import type { BehaelterTyp } from "@/components/typen";
 import { offsetAusMessung } from "@/lib/domain/led";
+import { RegalEditor } from "./regalEditor";
 
 interface Boden {
   id: string;
@@ -61,6 +62,8 @@ export function Boeden() {
         <BodenFormular b={edit} neu={!boeden.some((x) => x.id === edit.id)} onSpeichern={speichern} onAbbruch={() => setEdit(null)} onLoeschen={loeschen} />
       ) : (
         <>
+          <RegalEditor onGespeichert={laden} />
+          <h2 className="pt-2 font-semibold">Böden und LED-Kalibrierung</h2>
           <ul className="flex flex-col gap-2">
             {boeden.map((b) => (
               <li key={b.id}>

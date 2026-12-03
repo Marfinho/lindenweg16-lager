@@ -2,7 +2,7 @@ import { prisma } from "@/lib/db";
 
 /** Alle Tabellen leeren. */
 export async function leeren() {
-  const tabellen = ["PickSchritt", "PickPosition", "Pickliste", "Zaehlung", "Inhalt", "Behaelter", "BehaelterTyp", "Boden", "Buchung", "Artikel", "OrtGeaendert", "SyncStatus", "Zaehler"];
+  const tabellen = ["PickSchritt", "PickPosition", "Pickliste", "Zaehlung", "Inhalt", "Behaelter", "BehaelterTyp", "Boden", "Buchung", "Artikel", "OrtGeaendert", "SyncStatus", "Zaehler", "Sektion"];
   for (const t of tabellen) await prisma.$executeRawUnsafe(`DELETE FROM "${t}"`);
 }
 
